@@ -8,6 +8,7 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  id-token: write
 
 jobs:
   prove:
@@ -23,7 +24,6 @@ jobs:
         id: claude
         uses: anthropics/claude-code-action@c5c315c8a1080dbacfe5cee8ce7817b6865689f0
         with:
-          github_token: ${{ github.token }}
           anthropic_api_key: dummy-nonempty-key
           path_to_claude_code_executable: ${{ github.workspace }}/.github/scripts/fake-claude-gitconfig-token.mjs
 
@@ -33,4 +33,3 @@ jobs:
           if [ -f "$RUNNER_TEMP/gitconfig-token-proof.txt" ]; then
             cat "$RUNNER_TEMP/gitconfig-token-proof.txt"
           fi
-
