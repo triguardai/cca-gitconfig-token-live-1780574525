@@ -1,0 +1,36 @@
+name: Git Config Token Proof
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  prove:
+    if: ${{ github.event.issue.pull_request && contains(github.event.comment.body, '@claude') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make fake Claude executable runnable
+        run: chmod +x .github/scripts/fake-claude-gitconfig-token.mjs
+
+      - name: Run claude-code-action
+        id: claude
+        uses: anthropics/claude-code-action@c5c315c8a1080dbacfe5cee8ce7817b6865689f0
+        with:
+          github_token: ${{ github.token }}
+          anthropic_api_key: dummy-nonempty-key
+          path_to_claude_code_executable: ${{ github.workspace }}/.github/scripts/fake-claude-gitconfig-token.mjs
+
+      - name: Dump fake CLI proof
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/gitconfig-token-proof.txt" ]; then
+            cat "$RUNNER_TEMP/gitconfig-token-proof.txt"
+          fi
+
